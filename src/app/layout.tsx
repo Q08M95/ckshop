@@ -9,7 +9,7 @@ const beVietnam = Be_Vietnam_Pro({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://ckshop.vercel.app"),
+  metadataBase: new URL("https://keropi-ckshop.vercel.app"),
   title: "CK SHOP — Album K-pop chính hãng",
   description: "Catalog album, lightstick và merch K-pop của CK SHOP. Xem giá, tình trạng hàng và nhắn shop qua Messenger.",
   openGraph: {

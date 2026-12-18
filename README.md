@@ -1,6 +1,6 @@
 # CK SHOP — Catalog album K-pop
 
-Next.js 16 + Supabase, chạy trên Vercel tại **https://ckshop.vercel.app**
+Next.js 16 + Supabase, chạy trên Vercel tại **https://keropi-ckshop.vercel.app**
 
 - `/` — catalog cho khách: tìm kiếm, lọc theo nghệ sĩ / loại / giá / còn hàng, mục **Hàng mới về**, danh sách yêu thích, nhắn shop qua Messenger.
 - `/admin` — trang quản trị: đăng nhập, thêm / sửa / xoá sản phẩm, upload ảnh, bật tắt còn hàng & hàng mới về, sửa thông tin shop.
@@ -35,7 +35,7 @@ Chưa có `.env.local` thì trang catalog tự đọc tạm `data/CKSHOP_product
 ## Deploy Vercel
 
 1. Đẩy code lên GitHub.
-2. Vercel → *Add New Project* → chọn repo → đặt tên project `ckshop` (để có domain `ckshop.vercel.app`).
+2. Vercel → *Add New Project* → chọn repo → đặt tên project (domain hiện tại: `keropi-ckshop.vercel.app`, đổi trong Settings → Domains).
 3. Thêm 2 biến môi trường: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`. **Không** thêm service role key.
 4. Deploy. Mỗi lần push lên nhánh `main`, Vercel tự cập nhật.
 
