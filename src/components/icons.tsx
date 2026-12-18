@@ -67,3 +67,25 @@ export const LogoutIcon = (p: P) => (
 export const CopyIcon = (p: P) => (
   <svg {...base(p)}><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></svg>
 );
+export const PhoneIcon = (p: P) => (
+  <svg {...base(p)}><path d="M5 4h3l2 5-2.5 1.5a11 11 0 0 0 6 6L15 14l5 2v3a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /></svg>
+);
+export const MapPinIcon = (p: P) => (
+  <svg {...base(p)}><path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21Z" /><circle cx="12" cy="9.5" r="2.5" /></svg>
+);
+
+// ---- Mạng xã hội (glyph đơn giản, tô đặc) ----
+const solid = (p: P): P => base({ ...p, fill: "currentColor", stroke: "none" });
+
+export const FacebookIcon = (p: P) => (
+  <svg {...solid(p)}><path d="M13.5 21v-7.5H16l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 3.9v2.3H8v3h2.5V21h3Z" /></svg>
+);
+export const InstagramIcon = (p: P) => (
+  <svg {...base(p)}><rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.2" cy="6.8" r="0.6" fill="currentColor" /></svg>
+);
+export const TikTokIcon = (p: P) => (
+  <svg {...solid(p)}><path d="M16.5 3h-3v12.2a2.7 2.7 0 1 1-2.7-2.7c.3 0 .5 0 .8.1V9.5a5.8 5.8 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4 1.2V7.3a4 4 0 0 1-4-4.3Z" /></svg>
+);
+export const ShopeeIcon = (p: P) => (
+  <svg {...solid(p)}><path d="M12 2.5a4 4 0 0 0-4 3.8H4.6a1 1 0 0 0-1 1.1l1.1 12a2 2 0 0 0 2 1.8h10.6a2 2 0 0 0 2-1.8l1.1-12a1 1 0 0 0-1-1.1H16a4 4 0 0 0-4-3.8Zm0 1.6a2.4 2.4 0 0 1 2.4 2.2H9.6A2.4 2.4 0 0 1 12 4.1Zm.2 5.4c1.2 0 2.1.4 2.7.8l-.6 1.2c-.6-.4-1.3-.6-2-.6-.8 0-1.3.3-1.3.8 0 .6.7.8 1.6 1.1 1.3.4 2.6.9 2.6 2.5 0 1.5-1.3 2.5-3.1 2.5-1.2 0-2.3-.4-3-1l.7-1.2c.7.5 1.5.8 2.3.8.9 0 1.5-.4 1.5-1s-.6-.8-1.6-1.1c-1.3-.4-2.6-.9-2.6-2.4 0-1.4 1.2-2.4 2.8-2.4Z" /></svg>
+);

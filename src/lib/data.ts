@@ -11,6 +11,13 @@ const DEFAULT_SETTINGS: ShopSettings = {
   tagline: "Your K-pop album store",
   messengerUrl: "https://m.me/keropi.ckshop",
   announcement: "",
+  address: "",
+  mapUrl: "",
+  phone: "",
+  facebookUrl: "",
+  tiktokUrl: "",
+  instagramUrl: "",
+  shopeeUrl: "",
 };
 
 /** Dữ liệu dự phòng từ data/CKSHOP_products.json khi chưa cấu hình Supabase */

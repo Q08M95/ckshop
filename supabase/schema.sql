@@ -42,6 +42,13 @@ create table if not exists public.settings (
   tagline       text not null default 'Your K-pop album store',
   messenger_url text not null default 'https://m.me/keropi.ckshop',
   announcement  text not null default '',
+  address       text not null default '',
+  map_url       text not null default '',
+  phone         text not null default '',
+  facebook_url  text not null default '',
+  tiktok_url    text not null default '',
+  instagram_url text not null default '',
+  shopee_url    text not null default '',
   updated_at    timestamptz not null default now()
 );
 

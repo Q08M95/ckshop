@@ -5,6 +5,7 @@ import type { Product, ShopSettings } from "@/lib/types";
 import { categoryLabel, normalize } from "@/lib/format";
 import { ProductCard } from "./ProductCard";
 import { ProductDetail } from "./ProductDetail";
+import { ShopFooter } from "./ContactInfo";
 import {
   ArrowUpIcon, ChevronDownIcon, CloseIcon, FilterIcon, HeartIcon, HomeIcon, MessengerIcon, SearchIcon, SparkleIcon,
 } from "./icons";
@@ -333,20 +334,7 @@ export function Catalog({ products, settings }: { products: Product[]; settings:
       </div>
 
       {/* ---------- Footer ---------- */}
-      <footer className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
-        <div className="flex flex-col items-center gap-3 rounded-[2rem] bg-white p-6 text-center shadow-soft sm:flex-row sm:text-left">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.jpg" alt="" className="h-14 w-14 rounded-2xl" />
-          <div className="flex-1">
-            <p className="font-extrabold">{settings.shopName}</p>
-            <p className="text-sm text-ck-muted">Đặt hàng & hỏi đáp qua Messenger — shop phản hồi nhanh nhất có thể ♡</p>
-          </div>
-          <a href={settings.messengerUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 rounded-2xl bg-ck-gradient px-5 py-3 font-bold text-white shadow-soft-lg">
-            <MessengerIcon /> Nhắn shop
-          </a>
-        </div>
-        <p className="py-6 text-center text-xs text-ck-muted">© CK SHOP · Album K-pop</p>
-      </footer>
+      <ShopFooter settings={settings} />
 
       {/* ---------- Nút lên đầu (desktop) ---------- */}
       {showTop && (
@@ -412,7 +400,7 @@ export function Catalog({ products, settings }: { products: Product[]; settings:
         <ProductDetail
           product={selected}
           liked={liked.has(selected.id)}
-          messengerUrl={settings.messengerUrl}
+          settings={settings}
           onToggleLike={() => toggle(selected.id)}
           onClose={() => setSelected(null)}
         />

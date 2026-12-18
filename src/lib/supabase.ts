@@ -52,5 +52,12 @@ export function rowToSettings(r: SettingsRow): ShopSettings {
     tagline: r.tagline,
     messengerUrl: r.messenger_url,
     announcement: r.announcement,
+    address: r.address ?? "",
+    mapUrl: r.map_url ?? "",
+    phone: r.phone ?? "",
+    facebookUrl: r.facebook_url ?? "",
+    tiktokUrl: r.tiktok_url ?? "",
+    instagramUrl: r.instagram_url ?? "",
+    shopeeUrl: r.shopee_url ?? "",
   };
 }

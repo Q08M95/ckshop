@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import type { Product } from "@/lib/types";
+import type { Product, ShopSettings } from "@/lib/types";
 import { categoryLabel, formatPrice } from "@/lib/format";
-import { CheckIcon, CloseIcon, CopyIcon, HeartIcon, MessengerIcon } from "./icons";
+import { CheckIcon, CloseIcon, CopyIcon, HeartIcon, MessengerIcon, PhoneIcon } from "./icons";
 import { ProductImage } from "./ProductCard";
+import { SocialButtons, telHref } from "./ContactInfo";
 
 type Props = {
   product: Product;
   liked: boolean;
-  messengerUrl: string;
+  settings: ShopSettings;
   onToggleLike: () => void;
   onClose: () => void;
 };
@@ -18,7 +19,8 @@ export function productText(p: Product) {
   return `Mình muốn hỏi về: ${p.artist} – ${p.albumName}${p.version ? ` (${p.version})` : ""} – ${formatPrice(p.price)} [Mã ${p.id}]`;
 }
 
-export function ProductDetail({ product: p, liked, messengerUrl, onToggleLike, onClose }: Props) {
+export function ProductDetail({ product: p, liked, settings, onToggleLike, onClose }: Props) {
+  const messengerUrl = settings.messengerUrl;
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -138,6 +140,18 @@ export function ProductDetail({ product: p, liked, messengerUrl, onToggleLike, o
               <p className="mt-2 animate-fade-in text-center text-xs font-medium text-emerald-700">
                 Đã sao chép thông tin sản phẩm ✓
               </p>
+            )}
+
+            {(settings.phone || settings.facebookUrl || settings.instagramUrl || settings.tiktokUrl || settings.shopeeUrl) && (
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-ck-line pt-4">
+                {settings.phone ? (
+                  <a href={telHref(settings.phone)} className="flex items-center gap-2 text-sm font-semibold text-ck-ink hover:text-ck-rose">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-p-sky text-p-navy"><PhoneIcon width={17} height={17} /></span>
+                    {settings.phone}
+                  </a>
+                ) : <span />}
+                <SocialButtons settings={settings} size="sm" />
+              </div>
             )}
           </div>
         </div>

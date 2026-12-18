@@ -16,6 +16,13 @@ export type ShopSettings = {
   tagline: string;
   messengerUrl: string;
   announcement: string;
+  address: string;
+  mapUrl: string;
+  phone: string;
+  facebookUrl: string;
+  tiktokUrl: string;
+  instagramUrl: string;
+  shopeeUrl: string;
 };
 
 /** Dòng dữ liệu trong bảng public.products của Supabase */
@@ -41,4 +48,11 @@ export type SettingsRow = {
   tagline: string;
   messenger_url: string;
   announcement: string;
+  address?: string;
+  map_url?: string;
+  phone?: string;
+  facebook_url?: string;
+  tiktok_url?: string;
+  instagram_url?: string;
+  shopee_url?: string;
 };

@@ -327,11 +327,27 @@ function Dashboard({ session }: { session: Session }) {
 // ---------------------------------------------------------------------------
 function SettingsForm({ notify, revalidate }: { notify: (t: Toast) => void; revalidate: () => void }) {
   const sb = getBrowserClient();
-  const [s, setS] = useState<SettingsRow | null>(null);
+  const [s, setS] = useState<Required<SettingsRow> | null>(null);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    sb.from("settings").select("*").eq("id", 1).single().then(({ data }) => setS(data as SettingsRow));
+    sb.from("settings").select("*").eq("id", 1).single().then(({ data }) => {
+      const r = (data ?? {}) as Partial<SettingsRow>;
+      setS({
+        id: 1,
+        shop_name: r.shop_name ?? "",
+        tagline: r.tagline ?? "",
+        messenger_url: r.messenger_url ?? "",
+        announcement: r.announcement ?? "",
+        address: r.address ?? "",
+        map_url: r.map_url ?? "",
+        phone: r.phone ?? "",
+        facebook_url: r.facebook_url ?? "",
+        tiktok_url: r.tiktok_url ?? "",
+        instagram_url: r.instagram_url ?? "",
+        shopee_url: r.shopee_url ?? "",
+      });
+    });
   }, [sb]);
 
   if (!s) return <p className="mt-6 text-ck-muted">Đang tải…</p>;
@@ -340,30 +356,68 @@ function SettingsForm({ notify, revalidate }: { notify: (t: Toast) => void; reva
     e.preventDefault();
     if (!s) return;
     setSaving(true);
-    const { error } = await sb
-      .from("settings")
-      .update({ shop_name: s.shop_name, tagline: s.tagline, messenger_url: s.messenger_url, announcement: s.announcement })
-      .eq("id", 1);
+    const { id: _id, ...fields } = s;
+    void _id;
+    const trimmed = Object.fromEntries(Object.entries(fields).map(([k, v]) => [k, String(v).trim()]));
+    const { error } = await sb.from("settings").update(trimmed).eq("id", 1);
     setSaving(false);
-    if (error) notify({ kind: "err", text: error.message });
-    else {
+    if (error) {
+      const hint = /column/i.test(error.message) ? " — hãy chạy file supabase/fix-02-contact.sql trong SQL Editor" : "";
+      notify({ kind: "err", text: error.message + hint });
+    } else {
       notify({ kind: "ok", text: "Đã lưu cài đặt" });
       revalidate();
     }
   }
 
   const upd = (k: keyof SettingsRow) => (e: React.ChangeEvent<HTMLInputElement>) => setS({ ...s, [k]: e.target.value });
+  const url = (k: keyof SettingsRow, label: string, placeholder: string) => (
+    <Field label={label}>
+      <input className="input" type="url" inputMode="url" placeholder={placeholder} value={String(s[k])} onChange={upd(k)} />
+    </Field>
+  );
 
   return (
-    <form onSubmit={save} className="mt-5 max-w-2xl space-y-4 rounded-3xl bg-white p-5 shadow-soft sm:p-7">
-      <Field label="Tên shop"><input className="input" value={s.shop_name} onChange={upd("shop_name")} /></Field>
-      <Field label="Khẩu hiệu (hiện dưới logo)"><input className="input" value={s.tagline} onChange={upd("tagline")} /></Field>
-      <Field label="Link Messenger"><input className="input" type="url" value={s.messenger_url} onChange={upd("messenger_url")} /></Field>
-      <Field label="Dòng thông báo đầu trang (để trống để ẩn)"><input className="input" value={s.announcement} onChange={upd("announcement")} /></Field>
+    <form onSubmit={save} className="mt-5 max-w-3xl space-y-5">
+      <Section title="Thông tin chung">
+        <Field label="Tên shop"><input className="input" value={s.shop_name} onChange={upd("shop_name")} /></Field>
+        <Field label="Khẩu hiệu (hiện dưới logo)"><input className="input" value={s.tagline} onChange={upd("tagline")} /></Field>
+        <Field label="Dòng thông báo đầu trang (để trống để ẩn)"><input className="input" value={s.announcement} onChange={upd("announcement")} /></Field>
+      </Section>
+
+      <Section title="Liên hệ" note="Hiện ở chân trang và trong khung chi tiết sản phẩm. Để trống mục nào thì mục đó tự ẩn.">
+        <Field label="Địa chỉ shop"><input className="input" placeholder="VD: 123 Nguyễn Trãi, Phường…, TP.HCM" value={s.address} onChange={upd("address")} /></Field>
+        {url("map_url", "Link Google Maps (không bắt buộc — để trống sẽ tự tìm theo địa chỉ)", "https://maps.app.goo.gl/…")}
+        <Field label="Số điện thoại"><input className="input" type="tel" inputMode="tel" placeholder="VD: 0909 123 456" value={s.phone} onChange={upd("phone")} /></Field>
+      </Section>
+
+      <Section title="Mạng xã hội">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {url("messenger_url", "Messenger (nút Nhắn shop)", "https://m.me/…")}
+          {url("facebook_url", "Facebook", "https://facebook.com/…")}
+          {url("instagram_url", "Instagram", "https://instagram.com/…")}
+          {url("tiktok_url", "TikTok", "https://tiktok.com/@…")}
+          {url("shopee_url", "Shopee", "https://shopee.vn/…")}
+        </div>
+      </Section>
+
       <button disabled={saving} className="rounded-2xl bg-ck-gradient px-6 py-3 font-bold text-white shadow-soft-lg disabled:opacity-60">
         {saving ? "Đang lưu…" : "Lưu cài đặt"}
       </button>
     </form>
+  );
+}
+
+function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+  return (
+    <fieldset className="space-y-4 rounded-3xl bg-white p-5 shadow-soft sm:p-7">
+      <legend className="sr-only">{title}</legend>
+      <div>
+        <h3 className="text-lg font-extrabold">{title}</h3>
+        {note && <p className="mt-0.5 text-sm text-ck-muted">{note}</p>}
+      </div>
+      {children}
+    </fieldset>
   );
 }
 
