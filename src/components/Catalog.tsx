@@ -5,7 +5,8 @@ import type { Product, ShopSettings } from "@/lib/types";
 import { categoryLabel, normalize } from "@/lib/format";
 import { ProductCard } from "./ProductCard";
 import { ProductDetail } from "./ProductDetail";
-import { ShopFooter } from "./ContactInfo";
+import { ShopFooter, TopBar } from "./ContactInfo";
+import { HScroll } from "./HScroll";
 import {
   ArrowUpIcon, ChevronDownIcon, CloseIcon, FilterIcon, HeartIcon, HomeIcon, MessengerIcon, SearchIcon, SparkleIcon,
 } from "./icons";
@@ -159,12 +160,8 @@ export function Catalog({ products, settings }: { products: Product[]; settings:
 
   return (
     <div className="pb-28 lg:pb-12">
-      {/* ---------- Thông báo ---------- */}
-      {settings.announcement && (
-        <div className="bg-p-blush/70 px-4 py-2 text-center text-xs font-semibold text-ck-rose sm:text-sm">
-          {settings.announcement}
-        </div>
-      )}
+      {/* ---------- Thanh liên hệ + thông báo ---------- */}
+      <TopBar settings={settings} />
 
       {/* ---------- Header ---------- */}
       <div className="z-40 lg:sticky lg:top-0">
@@ -234,7 +231,7 @@ export function Catalog({ products, settings }: { products: Product[]; settings:
 
       {/* ---------- Thanh chip nghệ sĩ ---------- */}
       <nav className="border-b border-ck-line/70 bg-ck-cream/85 backdrop-blur-md" aria-label="Nghệ sĩ">
-        <div className="no-scrollbar mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 sm:px-6">
+        <HScroll className="mx-auto max-w-7xl" scrollerClassName="flex gap-2 px-4 py-3 sm:px-6">
           <Chip active={filters.artist === "all"} onClick={() => set("artist", "all")}>
             Tất cả <span className="opacity-60">{products.length}</span>
           </Chip>
@@ -243,7 +240,7 @@ export function Catalog({ products, settings }: { products: Product[]; settings:
               {name} <span className="opacity-60">{count}</span>
             </Chip>
           ))}
-        </div>
+        </HScroll>
       </nav>
       </div>
 
@@ -277,13 +274,16 @@ export function Catalog({ products, settings }: { products: Product[]; settings:
                     Xem tất cả
                   </button>
                 </div>
-                <div className="no-scrollbar relative -mx-4 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:gap-4 sm:px-6">
+                <HScroll
+                  className="-mx-4 sm:-mx-6"
+                  scrollerClassName="flex snap-x snap-mandatory scroll-px-4 gap-3 px-4 pb-3 pt-1 sm:scroll-px-6 sm:gap-4 sm:px-6"
+                >
                   {newArrivals.map((p) => (
-                    <div key={p.id} className="snap-start">
+                    <div key={p.id} className="flex snap-start">
                       <ProductCard product={p} compact liked={liked.has(p.id)} onToggleLike={() => toggle(p.id)} onOpen={() => setSelected(p)} />
                     </div>
                   ))}
-                </div>
+                </HScroll>
               </div>
             </section>
           )}

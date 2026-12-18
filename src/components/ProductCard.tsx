@@ -41,7 +41,7 @@ export function ProductCard({ product: p, liked, onToggleLike, onOpen, compact }
   return (
     <article
       className={`group relative flex flex-col rounded-3xl bg-white p-2.5 shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-soft-lg sm:p-3 ${
-        compact ? "w-40 shrink-0 sm:w-48" : ""
+        compact ? "h-full w-40 shrink-0 sm:w-48" : ""
       }`}
     >
       <button

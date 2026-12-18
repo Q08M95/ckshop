@@ -19,7 +19,6 @@ export const metadata: Metadata = {
     locale: "vi_VN",
     type: "website",
   },
-  icons: { icon: "/logo.jpg", apple: "/logo.jpg" },
 };
 
 export const viewport: Viewport = {

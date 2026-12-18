@@ -47,51 +47,82 @@ export function SocialButtons({ settings, size = "md" }: { settings: ShopSetting
   );
 }
 
-/** Khối liên hệ đầy đủ ở chân trang */
-export function ShopFooter({ settings: s }: { settings: ShopSettings }) {
+/** Nút mạng xã hội nhỏ cho thanh đầu trang */
+function MiniSocial({ settings }: { settings: ShopSettings }) {
+  const links = socialLinks(settings).filter((l) => l.key !== "messenger");
+  if (!links.length) return null;
   return (
-    <footer id="lien-he" className="mx-auto mt-16 max-w-7xl scroll-mt-40 px-4 sm:px-6">
-      <div className="grid gap-6 rounded-[2rem] bg-white p-6 shadow-soft sm:p-8 md:grid-cols-[1.2fr_1fr_auto] md:items-center">
-        <div className="flex items-center gap-4">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.jpg" alt="" className="h-16 w-16 shrink-0 rounded-2xl" />
-          <div>
-            <p className="text-lg font-extrabold">{s.shopName}</p>
-            <p className="text-sm text-ck-muted">Đặt hàng & hỏi đáp qua Messenger — shop phản hồi nhanh nhất có thể ♡</p>
-          </div>
-        </div>
+    <div className="flex items-center gap-1.5">
+      {links.map(({ key, label, href, Icon }) => (
+        <a
+          key={key}
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`CK SHOP trên ${label}`}
+          title={label}
+          className="flex h-7 w-7 items-center justify-center rounded-lg bg-white/70 text-ck-rose transition hover:bg-white hover:text-ck-pink"
+        >
+          <Icon width={15} height={15} />
+        </a>
+      ))}
+    </div>
+  );
+}
 
-        {(s.address || s.phone) && (
-          <ul className="space-y-2.5 text-sm">
-            {s.address && (
-              <li>
-                <a href={mapHref(s)} target="_blank" rel="noopener noreferrer" className="group flex items-start gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-p-peach text-ck-rose">
-                    <MapPinIcon width={18} height={18} />
-                  </span>
-                  <span className="pt-2 leading-snug group-hover:text-ck-rose group-hover:underline">{s.address}</span>
-                </a>
-              </li>
-            )}
-            {s.phone && (
-              <li>
-                <a href={telHref(s.phone)} className="group flex items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-p-sky text-p-navy">
-                    <PhoneIcon width={18} height={18} />
-                  </span>
-                  <span className="font-semibold group-hover:text-ck-rose group-hover:underline">{s.phone}</span>
-                </a>
-              </li>
-            )}
-          </ul>
+/** Thanh liên hệ trên cùng: địa chỉ · điện thoại · thông báo · mạng xã hội */
+export function TopBar({ settings: s }: { settings: ShopSettings }) {
+  const hasContact = s.address || s.phone || socialLinks(s).some((l) => l.key !== "messenger");
+  if (!hasContact && !s.announcement) return null;
+  return (
+    <div className="bg-gradient-to-r from-p-blush/80 via-p-peach/80 to-p-sky/70 text-[13px] text-ck-ink">
+      {/* Thông báo riêng 1 dòng trên điện thoại */}
+      {s.announcement && (
+        <p className="border-b border-white/50 px-4 py-1.5 text-center text-xs font-semibold text-ck-rose md:hidden">{s.announcement}</p>
+      )}
+      <div className="mx-auto flex max-w-7xl items-center gap-x-5 gap-y-1 px-4 py-1.5 sm:px-6">
+        {s.address && (
+          <a
+            href={mapHref(s)}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={s.address}
+            className="flex min-w-0 items-center gap-1.5 font-medium hover:text-ck-rose"
+          >
+            <MapPinIcon width={15} height={15} className="shrink-0 text-ck-rose" />
+            <span className="hidden max-w-[22rem] truncate sm:inline">{s.address}</span>
+            <span className="sm:hidden">Địa chỉ</span>
+          </a>
         )}
-
-        <div className="flex flex-col gap-3 md:items-end">
-          <span className="text-xs font-bold uppercase tracking-wider text-ck-muted">Theo dõi CK SHOP</span>
-          <SocialButtons settings={s} />
+        {s.phone && (
+          <a href={telHref(s.phone)} className="flex shrink-0 items-center gap-1.5 font-semibold hover:text-ck-rose">
+            <PhoneIcon width={15} height={15} className="text-ck-rose" />
+            {s.phone}
+          </a>
+        )}
+        {s.announcement && (
+          <p className="hidden min-w-0 flex-1 truncate text-center font-semibold text-ck-rose md:block">{s.announcement}</p>
+        )}
+        <div className="ml-auto shrink-0">
+          <MiniSocial settings={s} />
         </div>
       </div>
-      <p className="py-6 text-center text-xs text-ck-muted">© CK SHOP · Album K-pop</p>
+    </div>
+  );
+}
+
+/** Chân trang gọn */
+export function ShopFooter({ settings: s }: { settings: ShopSettings }) {
+  return (
+    <footer className="mx-auto mt-16 max-w-7xl px-4 sm:px-6">
+      <div className="flex flex-col items-center gap-3 border-t border-ck-line py-6 text-center text-xs text-ck-muted sm:flex-row sm:justify-between sm:text-left">
+        <div className="flex items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.jpg" alt="" className="h-9 w-9 rounded-xl" />
+          <span>© {s.shopName}</span>
+        </div>
+        <SocialButtons settings={s} size="sm" />
+      </div>
     </footer>
   );
 }
