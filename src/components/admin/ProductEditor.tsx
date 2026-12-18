@@ -151,7 +151,7 @@ export function ProductEditor({ initial, rows, artists, categories, onClose, onS
 
         <div className="grid gap-5 sm:grid-cols-[240px_1fr]">
           {/* Ảnh */}
-          <div>
+          <div className="mx-auto w-full max-w-[220px] sm:max-w-none">
             <button
               type="button"
               onClick={() => fileInput.current?.click()}

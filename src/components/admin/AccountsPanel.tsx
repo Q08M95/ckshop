@@ -24,7 +24,7 @@ function formatDate(iso: string | null) {
 
 export function AccountsPanel({ session, notify }: { session: Session; notify: (t: Toast) => void }) {
   return (
-    <div className="mt-5 grid max-w-5xl gap-5 lg:grid-cols-[1fr_1.3fr] lg:items-start">
+    <div className="mt-5 grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] lg:items-start">
       <ChangePassword session={session} notify={notify} />
       <AdminList notify={notify} />
     </div>
@@ -71,7 +71,7 @@ function ChangePassword({ session, notify }: { session: Session; notify: (t: Toa
     <form onSubmit={submit} className="space-y-4 rounded-3xl bg-white p-5 shadow-soft sm:p-7">
       <div>
         <h3 className="text-lg font-extrabold">Đổi mật khẩu</h3>
-        <p className="mt-0.5 text-sm text-ck-muted">Tài khoản: {session.user.email}</p>
+        <p className="mt-0.5 break-all text-sm text-ck-muted">Tài khoản: {session.user.email}</p>
       </div>
       <Field label="Mật khẩu hiện tại">
         <input className="input" type={type} required autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
@@ -169,7 +169,7 @@ function AdminList({ notify }: { notify: (t: Toast) => void }) {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="min-w-0 space-y-5">
       <section className="rounded-3xl bg-white p-5 shadow-soft sm:p-7">
         <h3 className="text-lg font-extrabold">Tài khoản quản trị</h3>
         <p className="mt-0.5 text-sm text-ck-muted">Những email dưới đây đăng nhập được vào trang này.</p>
@@ -186,7 +186,7 @@ function AdminList({ notify }: { notify: (t: Toast) => void }) {
                   {a.email[0]}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="flex items-center gap-2 truncate font-semibold">
+                  <p className="flex min-w-0 items-center gap-2 font-semibold">
                     <span className="truncate">{a.email}</span>
                     {a.isMe && <span className="shrink-0 rounded-full bg-p-sky px-2 py-0.5 text-[11px] font-bold text-p-navy">Bạn</span>}
                   </p>

@@ -5,7 +5,7 @@ import type { Session } from "@supabase/supabase-js";
 import { BUCKET, getBrowserClient, hasSupabase, imageUrl } from "@/lib/supabase";
 import type { ProductRow, SettingsRow } from "@/lib/types";
 import { categoryLabel, formatPrice, normalize } from "@/lib/format";
-import { EditIcon, LogoutIcon, PlusIcon, SearchIcon, TrashIcon } from "../icons";
+import { EditIcon, HomeIcon, LogoutIcon, PlusIcon, SearchIcon, TrashIcon } from "../icons";
 import { ProductImage } from "../ProductCard";
 import { ProductEditor } from "./ProductEditor";
 import { AccountsPanel } from "./AccountsPanel";
@@ -208,27 +208,27 @@ function Dashboard({ session }: { session: Session }) {
       <header className="bg-ck-gradient shadow-soft">
         <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 text-white sm:px-6">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo.jpg" alt="" className="h-10 w-10 rounded-xl ring-2 ring-white/60" />
-          <div className="leading-tight">
-            <p className="font-extrabold">CK SHOP · Quản trị</p>
-            <p className="text-[11px] opacity-90">{session.user.email}</p>
+          <img src="/logo.jpg" alt="" className="h-10 w-10 shrink-0 rounded-xl ring-2 ring-white/60" />
+          <div className="min-w-0 flex-1 leading-tight">
+            <p className="truncate font-extrabold"><span className="hidden sm:inline">CK SHOP · </span>Quản trị</p>
+            <p className="truncate text-[11px] opacity-90">{session.user.email}</p>
           </div>
-          <a href="/" target="_blank" className="ml-auto rounded-xl bg-white/20 px-3 py-2 text-sm font-semibold hover:bg-white/30">
-            Xem trang
+          <a href="/" target="_blank" aria-label="Xem trang" title="Xem trang" className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-white/20 px-2.5 text-sm font-semibold hover:bg-white/30 sm:px-3">
+            <HomeIcon width={17} height={17} /> <span className="hidden sm:inline">Xem trang</span>
           </a>
-          <button onClick={() => sb.auth.signOut()} className="flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-sm font-bold text-ck-pink" aria-label="Đăng xuất">
+          <button onClick={() => sb.auth.signOut()} className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-white px-2.5 text-sm font-bold text-ck-pink sm:px-3" aria-label="Đăng xuất" title="Đăng xuất">
             <LogoutIcon width={16} height={16} /> <span className="hidden sm:inline">Đăng xuất</span>
           </button>
         </div>
       </header>
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
-        <div className="mt-5 inline-flex rounded-2xl bg-white p-1 shadow-soft">
+        <div className="mt-5 grid grid-cols-3 rounded-2xl bg-white p-1 shadow-soft sm:inline-grid">
           {(["products", "settings", "accounts"] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`rounded-xl px-4 py-2 text-sm font-bold transition ${tab === t ? "bg-ck-gradient text-white shadow" : "text-ck-muted"}`}
+              className={`whitespace-nowrap rounded-xl px-2 py-2 text-[13px] font-bold transition sm:px-4 sm:text-sm ${tab === t ? "bg-ck-gradient text-white shadow" : "text-ck-muted"}`}
             >
               {t === "products" ? "Sản phẩm" : t === "settings" ? "Cài đặt shop" : "Tài khoản"}
             </button>
@@ -249,16 +249,16 @@ function Dashboard({ session }: { session: Session }) {
             </div>
 
             <div className="mt-5 flex flex-wrap items-center gap-2">
-              <label className="relative min-w-56 flex-1">
+              <label className="relative w-full sm:w-auto sm:min-w-56 sm:flex-1">
                 <SearchIcon width={18} height={18} className="pointer-events-none absolute left-3.5 top-3 text-ck-muted" />
                 <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Tìm mã, nghệ sĩ, album…" className="input !pl-10" />
               </label>
-              <select value={artist} onChange={(e) => setArtist(e.target.value)} className="input !w-auto">
+              <select value={artist} onChange={(e) => setArtist(e.target.value)} className="input min-w-0 flex-1 sm:!w-auto sm:flex-none">
                 <option value="all">Tất cả nghệ sĩ</option>
                 {artists.map((a) => <option key={a}>{a}</option>)}
               </select>
-              <button onClick={() => setEditing("new")} className="flex items-center gap-1.5 rounded-2xl bg-ck-gradient px-4 py-2.5 font-bold text-white shadow-soft-lg">
-                <PlusIcon width={18} height={18} /> Thêm sản phẩm
+              <button onClick={() => setEditing("new")} className="flex h-11 shrink-0 items-center gap-1.5 rounded-2xl bg-ck-gradient px-4 font-bold text-white shadow-soft-lg">
+                <PlusIcon width={18} height={18} /> Thêm<span className="hidden sm:inline"> sản phẩm</span>
               </button>
             </div>
 
@@ -270,7 +270,7 @@ function Dashboard({ session }: { session: Session }) {
               </div>
               <ul className="divide-y divide-ck-line">
                 {filtered.map((r) => (
-                  <li key={r.id} className="grid grid-cols-[56px_1fr_auto] items-center gap-3 px-3 py-3 md:grid-cols-[64px_1fr_120px_110px_90px_88px] md:px-4">
+                  <li key={r.id} className="grid grid-cols-[56px_1fr_auto] items-center gap-x-3 gap-y-2.5 px-3 py-3 md:grid-cols-[64px_1fr_120px_110px_90px_88px] md:px-4">
                     <ProductImage src={imageUrl(r.image_path)} alt="" className="h-14 w-14 rounded-xl md:h-16 md:w-16" />
                     <div className="min-w-0">
                       <p className="text-[11px] font-bold uppercase tracking-wider text-ck-rose">{r.artist} · <span className="text-ck-muted">{r.id}</span></p>
@@ -278,11 +278,6 @@ function Dashboard({ session }: { session: Session }) {
                       <p className="truncate text-xs text-ck-muted">
                         {[r.version, r.category !== "ALBUM" ? categoryLabel(r.category) : ""].filter(Boolean).join(" · ") || "—"}
                       </p>
-                      <div className="mt-1.5 flex items-center gap-3 md:hidden">
-                        <span className="text-sm font-bold text-ck-rose">{formatPrice(r.price)}</span>
-                        <MiniSwitch label="Còn" checked={r.available} onChange={(v) => patch(r.id, { available: v })} />
-                        <MiniSwitch label="Mới" checked={r.is_new} onChange={(v) => patch(r.id, { is_new: v })} tone="blue" />
-                      </div>
                     </div>
                     <span className="hidden text-right font-bold text-ck-rose md:block">{formatPrice(r.price)}</span>
                     <div className="hidden justify-center md:flex">
@@ -291,9 +286,17 @@ function Dashboard({ session }: { session: Session }) {
                     <div className="hidden justify-center md:flex">
                       <MiniSwitch checked={r.is_new} onChange={(v) => patch(r.id, { is_new: v })} tone="blue" />
                     </div>
-                    <div className="flex flex-col gap-1 md:flex-row md:justify-end">
+                    <div className="flex gap-1 md:justify-end">
                       <IconBtn label="Sửa" onClick={() => setEditing(r)}><EditIcon width={17} height={17} /></IconBtn>
                       <IconBtn label="Xoá" danger onClick={() => remove(r)}><TrashIcon width={17} height={17} /></IconBtn>
+                    </div>
+                    {/* Hàng giá + công tắc riêng cho điện thoại */}
+                    <div className="col-span-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-2xl bg-ck-cream px-3 py-2 md:hidden">
+                      <span className="font-bold text-ck-rose">{formatPrice(r.price)}</span>
+                      <div className="flex items-center gap-3">
+                        <MiniSwitch label="Còn hàng" checked={r.available} onChange={(v) => patch(r.id, { available: v })} />
+                        <MiniSwitch label="Mới về" checked={r.is_new} onChange={(v) => patch(r.id, { is_new: v })} tone="blue" />
+                      </div>
                     </div>
                   </li>
                 ))}
@@ -464,7 +467,7 @@ function MiniSwitch({ checked, onChange, label, tone = "pink" }: { checked: bool
       role="switch"
       aria-checked={checked}
       onClick={() => onChange(!checked)}
-      className="flex items-center gap-1.5 text-xs font-semibold text-ck-muted"
+      className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-xs font-semibold text-ck-muted"
     >
       <span className={`relative h-6 w-11 rounded-full transition ${checked ? (tone === "blue" ? "bg-p-blue" : "bg-ck-gradient") : "bg-ck-ink/15"}`}>
         <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${checked ? "left-[22px]" : "left-0.5"}`} />
