@@ -94,6 +94,15 @@ drop policy if exists "admin_emails_read" on public.admin_emails;
 create policy "admin_emails_read" on public.admin_emails
   for select to authenticated using (public.is_admin());
 
+-- ---------- Quyền truy cập qua API (project Supabase mới không tự cấp) ----------
+grant usage on schema public to anon, authenticated, service_role;
+grant select on public.products, public.settings to anon, authenticated;
+grant insert, update, delete on public.products to authenticated;
+grant update on public.settings to authenticated;
+grant select on public.admin_emails to authenticated;
+grant all on all tables in schema public to service_role;
+grant execute on function public.is_admin() to anon, authenticated, service_role;
+
 -- ---------- Storage: bucket ảnh sản phẩm ----------
 insert into storage.buckets (id, name, public)
 values ('product-images', 'product-images', true)
@@ -122,4 +131,5 @@ create policy "product_images_admin_delete" on storage.objects
 -- THÊM EMAIL ADMIN: sửa email bên dưới rồi chạy
 -- (sau đó tạo user cùng email trong Authentication → Users → Add user)
 -- =====================================================================
--- insert into public.admin_emails (email) values ('email-cua-ban@gmail.com');
+insert into public.admin_emails (email) values ('nguyenhoangtuminh08@gmail.com') on conflict do nothing;
+insert into public.admin_emails (email) values ('Hkhuetu3107@gmail.com') on conflict do nothing;

@@ -1,3 +1,4 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { getServerClient, hasSupabase, rowToProduct, rowToSettings } from "./supabase";
@@ -42,7 +43,14 @@ async function loadLocal(): Promise<Catalog> {
   };
 }
 
+export const CATALOG_TAG = "catalog";
+
+/** Dữ liệu được cache, tự làm mới mỗi phút; admin lưu thay đổi sẽ xoá cache ngay */
 export async function getCatalog(): Promise<Catalog> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag(CATALOG_TAG);
+
   if (!hasSupabase) return loadLocal();
 
   const sb = getServerClient();

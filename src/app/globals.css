@@ -1,26 +1,98 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  /* Màu chủ đạo theo logo */
+  --color-ck-pink: #f06a92;
+  --color-ck-peach: #f7a05e;
+  --color-ck-rose: #c93d6e; /* hồng đậm cho chữ/giá — đủ tương phản trên nền trắng */
+  --color-ck-ink: #3a2a33; /* chữ chính */
+  --color-ck-muted: #86737d; /* chữ phụ */
+  --color-ck-cream: #fff8f3; /* nền trang */
+  --color-ck-line: #f3e3dc; /* viền mảnh */
+
+  /* Bảng màu pastel CK SHOP */
+  --color-p-rose: #f8b0c1;
+  --color-p-blush: #f8cece;
+  --color-p-peach: #ffded0;
+  --color-p-sand: #f5ecdc;
+  --color-p-sky: #cbe6ee;
+  --color-p-blue: #b2d0eb;
+  --color-p-navy: #2f5b7c; /* chữ trên nền xanh pastel */
+
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+
+  --shadow-soft: 0 12px 32px -14px rgb(240 106 146 / 0.28), 0 2px 8px -2px rgb(58 42 51 / 0.06);
+  --shadow-soft-lg: 0 24px 48px -18px rgb(240 106 146 / 0.38), 0 4px 12px -4px rgb(58 42 51 / 0.08);
+  --shadow-inset: inset 0 2px 6px rgb(58 42 51 / 0.06);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--color-ck-cream);
+    color: var(--color-ck-ink);
+  }
+  ::selection {
+    background: var(--color-p-rose);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@utility bg-ck-gradient {
+  background-image: linear-gradient(120deg, var(--color-ck-pink) 0%, #f3858a 50%, var(--color-ck-peach) 100%);
+}
+
+@utility text-ck-gradient {
+  background-image: linear-gradient(100deg, var(--color-ck-rose), var(--color-ck-peach));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility input {
+  height: 2.75rem;
+  width: 100%;
+  border-radius: 1rem;
+  background: white;
+  padding-inline: 0.9rem;
+  font-size: 0.95rem;
+  color: var(--color-ck-ink);
+  border: 1.5px solid var(--color-ck-line);
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+  &:focus {
+    border-color: var(--color-p-rose);
+    box-shadow: 0 0 0 4px rgb(248 176 193 / 0.35);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+@keyframes pop-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@utility animate-sheet-up {
+  animation: sheet-up 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@utility animate-pop-in {
+  animation: pop-in 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@utility animate-fade-in {
+  animation: fade-in 0.2s ease-out;
 }

@@ -1,36 +1,61 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CK SHOP — Catalog album K-pop
 
-## Getting Started
+Next.js 16 + Supabase, chạy trên Vercel tại **https://ckshop.vercel.app**
 
-First, run the development server:
+- `/` — catalog cho khách: tìm kiếm, lọc theo nghệ sĩ / loại / giá / còn hàng, mục **Hàng mới về**, danh sách yêu thích, nhắn shop qua Messenger.
+- `/admin` — trang quản trị: đăng nhập, thêm / sửa / xoá sản phẩm, upload ảnh, bật tắt còn hàng & hàng mới về, sửa thông tin shop.
+
+## Chạy trên máy
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # điền key Supabase
+npm run dev                  # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Chưa có `.env.local` thì trang catalog tự đọc tạm `data/CKSHOP_products.json` (ảnh lấy từ Google Drive) để xem thử giao diện.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Thiết lập Supabase (làm 1 lần)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Tạo project trên https://supabase.com.
+2. **SQL Editor** → dán toàn bộ `supabase/schema.sql` → Run.
+3. Thêm email admin (SQL Editor):
+   ```sql
+   insert into public.admin_emails (email) values ('email-cua-ban@gmail.com');
+   ```
+4. **Authentication → Users → Add user** → tạo user với đúng email trên + mật khẩu (tick *Auto Confirm User*).
+5. **Authentication → Sign In / Providers** → tắt *Allow new users to sign up* (chỉ admin được tạo tay).
+6. Lấy key ở **Project Settings → API** và điền vào `.env.local`.
+7. Chuyển dữ liệu + ảnh lên Supabase:
+   ```bash
+   npm run seed
+   ```
+   > ⚠ Chỉ chạy seed **lần đầu**. Chạy lại sẽ ghi đè giá / tình trạng đã sửa trong trang admin bằng dữ liệu trong file JSON.
 
-## Learn More
+## Deploy Vercel
 
-To learn more about Next.js, take a look at the following resources:
+1. Đẩy code lên GitHub.
+2. Vercel → *Add New Project* → chọn repo → đặt tên project `ckshop` (để có domain `ckshop.vercel.app`).
+3. Thêm 2 biến môi trường: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`. **Không** thêm service role key.
+4. Deploy. Mỗi lần push lên nhánh `main`, Vercel tự cập nhật.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Cấu trúc
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+src/app/page.tsx              Trang catalog (dữ liệu cache, tự làm mới mỗi phút)
+src/app/admin/page.tsx        Trang quản trị
+src/app/api/revalidate        Admin gọi để làm mới catalog ngay sau khi sửa
+src/components/Catalog.tsx    Giao diện catalog (desktop + mobile)
+src/components/admin/         Giao diện quản trị
+src/lib/                      Kết nối Supabase, kiểu dữ liệu, định dạng
+supabase/schema.sql           Bảng, phân quyền (RLS), bucket ảnh
+scripts/seed.mjs              Chuyển dữ liệu JSON + ảnh Drive → Supabase
+```
 
-## Deploy on Vercel
+## Màu sắc
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Vai trò | Mã |
+|---|---|
+| Gradient chủ đạo (logo) | `#F06A92 → #F7A05E` |
+| Chữ / giá | `#3A2A33` / `#C93D6E` |
+| Pastel | `#F8B0C1` `#F8CECE` `#FFDED0` `#F5ECDC` `#CBE6EE` `#B2D0EB` |
