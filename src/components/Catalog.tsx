@@ -379,7 +379,7 @@ export function Catalog({ products, settings }: { products: Product[]; settings:
       {sheetOpen && (
         <div className="fixed inset-0 z-50 flex items-end lg:hidden" role="dialog" aria-modal="true" aria-label="Bộ lọc">
           <div className="absolute inset-0 animate-fade-in bg-ck-ink/40 backdrop-blur-sm" onClick={() => setSheetOpen(false)} />
-          <div className="relative max-h-[85dvh] w-full animate-sheet-up overflow-y-auto rounded-t-[2rem] bg-white p-5 pb-8 shadow-soft-lg">
+          <div className="scroll-inset relative max-h-[85dvh] w-full animate-sheet-up overflow-y-auto rounded-t-[2rem] bg-white p-5 pb-8 shadow-soft-lg">
             <div className="mx-auto mb-4 h-1.5 w-12 rounded-full bg-ck-ink/15" />
             <button type="button" onClick={() => setSheetOpen(false)} aria-label="Đóng" className="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-full bg-ck-cream">
               <CloseIcon width={18} height={18} />

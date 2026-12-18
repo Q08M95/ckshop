@@ -52,7 +52,7 @@ export function ProductDetail({ product: p, liked, settings, onToggleLike, onClo
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={p.albumName}>
       <div className="absolute inset-0 animate-fade-in bg-ck-ink/40 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative max-h-[92dvh] w-full animate-sheet-up overflow-y-auto rounded-t-[2rem] bg-ck-cream shadow-soft-lg sm:max-w-3xl sm:animate-pop-in sm:rounded-[2rem]">
+      <div className="scroll-inset relative max-h-[92dvh] w-full animate-sheet-up overflow-y-auto rounded-t-[2rem] bg-ck-cream shadow-soft-lg sm:max-w-3xl sm:animate-pop-in sm:rounded-[2rem]">
         <div className="sticky top-0 z-10 flex justify-center pt-2.5 sm:hidden">
           <span className="h-1.5 w-12 rounded-full bg-ck-ink/15" />
         </div>
@@ -65,7 +65,7 @@ export function ProductDetail({ product: p, liked, settings, onToggleLike, onClo
           <CloseIcon />
         </button>
 
-        <div className="grid gap-5 p-4 pt-2 sm:grid-cols-2 sm:gap-7 sm:p-7">
+        <div className="grid gap-5 p-4 pt-2 sm:grid-cols-2 sm:items-start sm:gap-7 sm:p-7">
           <div className="relative overflow-hidden rounded-[1.6rem] bg-white p-2 shadow-soft">
             <ProductImage
               src={p.image?.replace("sz=w800", "sz=w1200") ?? null}

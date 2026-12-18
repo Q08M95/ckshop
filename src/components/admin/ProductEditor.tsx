@@ -140,7 +140,7 @@ export function ProductEditor({ initial, rows, artists, categories, onClose, onS
       <div className="absolute inset-0 animate-fade-in bg-ck-ink/40 backdrop-blur-sm" onClick={onClose} />
       <form
         onSubmit={save}
-        className="relative max-h-[94dvh] w-full animate-sheet-up overflow-y-auto rounded-t-[2rem] bg-ck-cream p-5 shadow-soft-lg sm:max-w-3xl sm:animate-pop-in sm:rounded-[2rem] sm:p-7"
+        className="scroll-inset relative max-h-[94dvh] w-full animate-sheet-up overflow-y-auto rounded-t-[2rem] bg-ck-cream p-5 shadow-soft-lg sm:max-w-3xl sm:animate-pop-in sm:rounded-[2rem] sm:p-7"
       >
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-xl font-extrabold">{isNew ? "Thêm sản phẩm" : `Sửa ${initial.id}`}</h2>
