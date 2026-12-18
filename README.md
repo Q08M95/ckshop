@@ -36,7 +36,7 @@ Chưa có `.env.local` thì trang catalog tự đọc tạm `data/CKSHOP_product
 
 1. Đẩy code lên GitHub.
 2. Vercel → *Add New Project* → chọn repo → đặt tên project (domain hiện tại: `keropi-ckshop.vercel.app`, đổi trong Settings → Domains).
-3. Thêm 2 biến môi trường: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`. **Không** thêm service role key.
+3. Thêm 3 biến môi trường: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (key bí mật — chỉ server dùng cho tab *Tài khoản*; tuyệt đối không đặt tên bắt đầu bằng `NEXT_PUBLIC_`).
 4. Deploy. Mỗi lần push lên nhánh `main`, Vercel tự cập nhật.
 
 ## Cấu trúc

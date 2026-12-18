@@ -8,6 +8,7 @@ import { categoryLabel, formatPrice, normalize } from "@/lib/format";
 import { EditIcon, LogoutIcon, PlusIcon, SearchIcon, TrashIcon } from "../icons";
 import { ProductImage } from "../ProductCard";
 import { ProductEditor } from "./ProductEditor";
+import { AccountsPanel } from "./AccountsPanel";
 
 export type Toast = { kind: "ok" | "err"; text: string } | null;
 
@@ -112,7 +113,7 @@ function LoginForm() {
 // ---------------------------------------------------------------------------
 function Dashboard({ session }: { session: Session }) {
   const sb = getBrowserClient();
-  const [tab, setTab] = useState<"products" | "settings">("products");
+  const [tab, setTab] = useState<"products" | "settings" | "accounts">("products");
   const [rows, setRows] = useState<ProductRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<Toast>(null);
@@ -223,18 +224,20 @@ function Dashboard({ session }: { session: Session }) {
 
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="mt-5 inline-flex rounded-2xl bg-white p-1 shadow-soft">
-          {(["products", "settings"] as const).map((t) => (
+          {(["products", "settings", "accounts"] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
               className={`rounded-xl px-4 py-2 text-sm font-bold transition ${tab === t ? "bg-ck-gradient text-white shadow" : "text-ck-muted"}`}
             >
-              {t === "products" ? "Sản phẩm" : "Cài đặt shop"}
+              {t === "products" ? "Sản phẩm" : t === "settings" ? "Cài đặt shop" : "Tài khoản"}
             </button>
           ))}
         </div>
 
-        {tab === "settings" ? (
+        {tab === "accounts" ? (
+          <AccountsPanel session={session} notify={notify} />
+        ) : tab === "settings" ? (
           <SettingsForm notify={notify} revalidate={revalidate} />
         ) : (
           <>
