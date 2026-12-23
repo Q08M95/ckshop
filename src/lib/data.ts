@@ -67,7 +67,6 @@ export async function getCatalog(): Promise<Catalog> {
   if (!hasSupabase) return loadLocal();
 
   const sb = getServerClient();
-  const now = Date.now();
   const [productsRes, settingsRes] = await Promise.all([
     sb.from("products").select(PUBLIC_PRODUCT_COLUMNS).eq("hidden", false).order("sort_order", { ascending: true }).limit(5000),
     sb.from("settings").select("*").eq("id", 1).maybeSingle(),
@@ -76,7 +75,7 @@ export async function getCatalog(): Promise<Catalog> {
 
   return {
     source: "supabase",
-    products: (productsRes.data as unknown as ProductRow[]).map((r) => rowToProduct(r, now)),
+    products: (productsRes.data as unknown as ProductRow[]).map((r) => rowToProduct(r)),
     settings: settingsRes.data ? rowToSettings(settingsRes.data as SettingsRow) : DEFAULT_SETTINGS,
   };
 }

@@ -67,7 +67,8 @@ Tab **"Sản phẩm"** là nguồn dữ liệu duy nhất. Script trong Sheet g�
 | Trạng thái | *Còn hàng* / *Tạm hết* / *Ẩn* (ẩn khỏi web, vẫn giữ dữ liệu) |
 | Ảnh | Link file Drive (nhiều link: mỗi link một dòng — Alt+Enter, hoặc cách nhau dấu phẩy) hoặc link **thư mục** Drive. Ảnh đầu là ảnh bìa, tối đa 10. File/thư mục phải chia sẻ *Bất kỳ ai có đường liên kết* |
 | Ưu tiên | Ghim đầu / Cao / Bình thường / Thấp (trống = Bình thường) |
-| Ngày nhập | Trống → tự điền ngày đồng bộ đầu tiên. Web gắn nhãn *Mới về* 14 ngày kể từ ngày này |
+| Mới về | Ô tick. Có tick → hiện ở mục *Hàng mới về* + nhãn *Mới về*; bỏ tick khi không cần nữa (không tự hết hạn). "Thêm sản phẩm cùng họ" tick sẵn |
+| Ngày nhập | Trống → tự điền ngày đồng bộ đầu tiên. Dùng để xếp hàng mới hơn lên trước |
 | Đồng bộ | Script ghi kết quả: `✓ giờ`, `⏳ Đang xử lý ảnh`, hoặc `⚠ lỗi` |
 
 Thứ tự trên web: còn hàng → ưu tiên → ngày nhập mới hơn → thứ tự dòng trong Sheet.

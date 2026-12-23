@@ -1,6 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Product, ProductRow, SettingsRow, ShopSettings } from "./types";
-import { DEFAULT_PRIORITY, isNewFrom } from "./products";
+import { DEFAULT_PRIORITY } from "./products";
 
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
@@ -39,7 +39,7 @@ export function rowImagePaths(r: Pick<ProductRow, "image_path" | "image_paths">)
   return r.image_path ? [r.image_path] : [];
 }
 
-export function rowToProduct(r: ProductRow, now = Date.now()): Product {
+export function rowToProduct(r: ProductRow): Product {
   const images = rowImagePaths(r).map((p) => imageUrl(p)!).filter(Boolean);
   return {
     id: r.id,
@@ -49,7 +49,7 @@ export function rowToProduct(r: ProductRow, now = Date.now()): Product {
     category: r.category,
     price: r.price ?? null,
     available: r.available,
-    isNew: isNewFrom(r.imported_at, now),
+    isNew: r.is_new === true,
     image: images[0] ?? null,
     images,
     priority: r.priority ?? DEFAULT_PRIORITY,

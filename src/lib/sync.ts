@@ -19,6 +19,8 @@ export type SheetRow = {
   description?: string;
   priority?: number;
   importedAt?: string | null;
+  /** Ô tick "Mới về" trong Sheet */
+  isNew?: boolean;
 };
 
 export type SyncResult = {
@@ -62,6 +64,7 @@ type DbRow = {
   description: string;
   priority: number;
   imported_at: string | null;
+  is_new: boolean;
   sort_order: number;
   drive_id: string | null;
   image_path: string | null;
@@ -72,7 +75,7 @@ type DbRow = {
 };
 
 const DB_COLUMNS =
-  "id,artist,album_name,version,category,price,stock,available,hidden,description,priority,imported_at,sort_order,drive_id,image_path,image_paths,image_sources,image_synced,image_error";
+  "id,artist,album_name,version,category,price,stock,available,hidden,description,priority,imported_at,is_new,sort_order,drive_id,image_path,image_paths,image_sources,image_synced,image_error";
 
 function toInt(v: unknown): number | null | "bad" {
   if (v === null || v === undefined || v === "") return null;
@@ -161,6 +164,7 @@ export async function applyRows(svc: SupabaseClient, input: SheetRow[], opts: { 
       description: String(raw.description ?? "").trim().slice(0, 2000),
       priority: Number.isFinite(Number(raw.priority)) && raw.priority !== null ? Math.min(3, Math.max(0, Math.round(Number(raw.priority)))) : 2,
       imported_at: importedAt,
+      is_new: raw.isNew === true,
       sort_order: index,
       image_sources: images,
       drive_id: images[0] ?? null,

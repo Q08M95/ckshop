@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { getBrowserClient, hasSupabase, imageUrl, rowImagePaths } from "@/lib/supabase";
-import { DEFAULT_PRIORITY, isNewFrom, PRIORITY_LABELS } from "@/lib/products";
+import { DEFAULT_PRIORITY, PRIORITY_LABELS } from "@/lib/products";
 import type { ProductRow, SettingsRow } from "@/lib/types";
 import { categoryLabel, formatPrice, normalize } from "@/lib/format";
 import { HomeIcon, LogoutIcon, SearchIcon, SheetIcon } from "../icons";
@@ -115,7 +115,6 @@ function Dashboard({ session }: { session: Session }) {
   const sb = getBrowserClient();
   const [tab, setTab] = useState<"products" | "settings" | "accounts">("products");
   const [rows, setRows] = useState<ProductRow[]>([]);
-  const [now, setNow] = useState(0);
   const [sheetUrl, setSheetUrl] = useState("");
   const [loading, setLoading] = useState(true);
   const [toast, setToast] = useState<Toast>(null);
@@ -147,7 +146,6 @@ function Dashboard({ session }: { session: Session }) {
     if (error) notify({ kind: "err", text: error.message });
     else setRows(data as ProductRow[]);
     setSheetUrl((settings.data as { sheet_url?: string } | null)?.sheet_url ?? "");
-    setNow(Date.now());
     setLoading(false);
   }, [sb, notify]);
 
@@ -157,7 +155,7 @@ function Dashboard({ session }: { session: Session }) {
   }, [load]);
 
   const artists = useMemo(() => [...new Set(rows.map((r) => r.artist))].sort(), [rows]);
-  const isNew = useCallback((r: ProductRow) => isNewFrom(r.imported_at, now), [now]);
+  const isNew = useCallback((r: ProductRow) => r.is_new === true, []);
 
   const filtered = useMemo(() => {
     const nq = normalize(q);

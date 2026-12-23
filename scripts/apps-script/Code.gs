@@ -16,7 +16,7 @@ var FAMILY_BORDER = '#F8B0C1';
 var COL = {
   id: 'Mã SP', artist: 'Nhóm', album: 'Album', version: 'Version', category: 'Loại',
   price: 'Giá', stock: 'Tồn kho', status: 'Trạng thái', images: 'Ảnh',
-  description: 'Mô tả', priority: 'Ưu tiên', importedAt: 'Ngày nhập', sync: 'Đồng bộ'
+  description: 'Mô tả', priority: 'Ưu tiên', isNew: 'Mới về', importedAt: 'Ngày nhập', sync: 'Đồng bộ'
 };
 var PRIORITY = { 'ghim đầu': 0, 'cao': 1, 'bình thường': 2, 'thấp': 3 };
 
@@ -247,6 +247,7 @@ function readSheet(sheet) {
       imageErrors: img.errors,
       description: String(v[map.description]).trim(),
       priority: pr === undefined ? 2 : pr,
+      isNew: v[map.isNew] === true,
       importedAt: d instanceof Date ? Utilities.formatDate(d, tz, 'yyyy-MM-dd') : null
     });
   });
@@ -385,6 +386,7 @@ function addSameFamily() {
   vals[map.category] = src[map.category];
   vals[map.status] = 'Còn hàng';
   vals[map.priority] = 'Bình thường';
+  vals[map.isNew] = true;
   var t = new Date();
   vals[map.importedAt] = new Date(t.getFullYear(), t.getMonth(), t.getDate());
   sheet.getRange(row, 1, 1, vals.length).setValues([vals]);
