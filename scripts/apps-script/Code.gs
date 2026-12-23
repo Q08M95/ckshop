@@ -37,17 +37,31 @@ function onOpen() {
 function setupConnection() {
   var ui = SpreadsheetApp.getUi();
   var props = PropertiesService.getScriptProperties();
-  var url = ui.prompt('Địa chỉ đồng bộ',
-    'Để trống để dùng mặc định:\n' + (props.getProperty('SYNC_URL') || DEFAULT_URL), ui.ButtonSet.OK_CANCEL);
-  if (url.getSelectedButton() !== ui.Button.OK) return;
-  var secret = ui.prompt('Mã đồng bộ (SYNC_SECRET)',
+  var secret = ui.prompt('Bước 1/2 — Mã đồng bộ (SYNC_SECRET)',
     'Dán đúng giá trị SYNC_SECRET đã đặt trên Vercel' +
     (props.getProperty('SYNC_SECRET') ? ' (để trống để giữ mã cũ)' : '') + ':', ui.ButtonSet.OK_CANCEL);
   if (secret.getSelectedButton() !== ui.Button.OK) return;
-  if (url.getResponseText().trim()) props.setProperty('SYNC_URL', url.getResponseText().trim());
-  if (secret.getResponseText().trim()) props.setProperty('SYNC_SECRET', secret.getResponseText().trim());
+  var url = ui.prompt('Bước 2/2 — Địa chỉ đồng bộ (thường để trống)',
+    'Để trống để dùng: ' + syncUrl() + '\nChỉ nhập nếu đổi tên miền web (bắt đầu bằng https://):', ui.ButtonSet.OK_CANCEL);
+  if (url.getSelectedButton() !== ui.Button.OK) return;
+
+  var s = secret.getResponseText().trim();
+  var u = url.getResponseText().trim();
+  if (s) props.setProperty('SYNC_SECRET', s);
+  if (u && isUrl(u)) props.setProperty('SYNC_URL', u);
+  else if (u) { ui.alert('Địa chỉ không hợp lệ (phải bắt đầu bằng https://) — dùng địa chỉ mặc định.'); props.deleteProperty('SYNC_URL'); }
   props.deleteProperty('LAST_HASH');
   ui.alert('Đã lưu. Bấm "CK SHOP → Đồng bộ lên web" để thử.');
+}
+
+function isUrl(u) {
+  return /^https?:\/\/[^\s\/]+\.[^\s\/]+\/\S*$/.test(u);
+}
+
+/** Địa chỉ đã lưu nếu hợp lệ, không thì địa chỉ mặc định */
+function syncUrl() {
+  var u = PropertiesService.getScriptProperties().getProperty('SYNC_URL');
+  return u && isUrl(u) ? u : DEFAULT_URL;
 }
 
 function toggleAutoSync() {
@@ -157,7 +171,7 @@ function post(body) {
   var props = PropertiesService.getScriptProperties();
   var secret = props.getProperty('SYNC_SECRET');
   if (!secret) throw new Error('Chưa nhập mã đồng bộ. Vào "CK SHOP → Cài đặt kết nối".');
-  var resp = UrlFetchApp.fetch(props.getProperty('SYNC_URL') || DEFAULT_URL, {
+  var resp = UrlFetchApp.fetch(syncUrl(), {
     method: 'post',
     contentType: 'application/json',
     headers: { Authorization: 'Bearer ' + secret },
