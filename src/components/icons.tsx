@@ -38,6 +38,18 @@ export const CloseIcon = (p: P) => (
 export const ChevronDownIcon = (p: P) => (
   <svg {...base(p)}><path d="m6 9 6 6 6-6" /></svg>
 );
+export const ChevronLeftIcon = (p: P) => (
+  <svg {...base(p)}><path d="m15 6-6 6 6 6" /></svg>
+);
+export const ChevronRightIcon = (p: P) => (
+  <svg {...base(p)}><path d="m9 6 6 6-6 6" /></svg>
+);
+export const ExpandIcon = (p: P) => (
+  <svg {...base(p)}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>
+);
+export const SheetIcon = (p: P) => (
+  <svg {...base(p)}><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M4 9h16M4 15h16M10 3v18" /></svg>
+);
 export const ArrowUpIcon = (p: P) => (
   <svg {...base(p)}><path d="M12 19V5M5 12l7-7 7 7" /></svg>
 );

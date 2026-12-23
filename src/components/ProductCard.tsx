@@ -55,6 +55,18 @@ export function ProductCard({ product: p, liked, onToggleLike, onOpen, compact }
           alt={`${p.artist} - ${p.albumName}${p.version ? ` (${p.version})` : ""}`}
           className={`aspect-square w-full transition duration-500 group-hover:scale-[1.04] ${p.available ? "" : "opacity-60 grayscale-[60%]"}`}
         />
+        {p.images.length > 1 && (
+          // Ảnh thứ hai hiện khi rê chuột (chỉ máy tính; ảnh ẩn trên điện thoại nên không tải)
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={p.images[1]}
+            alt=""
+            aria-hidden
+            loading="lazy"
+            decoding="async"
+            className={`absolute inset-0 hidden aspect-square h-full w-full object-cover opacity-0 transition duration-500 group-hover:scale-[1.04] group-hover:opacity-100 md:block ${p.available ? "" : "grayscale-[60%]"}`}
+          />
+        )}
         <div className="absolute left-2 top-2 flex flex-col items-start gap-1">
           {p.isNew && (
             <span className="rounded-full bg-ck-gradient px-2.5 py-0.5 text-[11px] font-bold text-white shadow-sm">Mới</span>
@@ -93,7 +105,11 @@ export function ProductCard({ product: p, liked, onToggleLike, onOpen, compact }
           </span>
         )}
         <div className="mt-auto flex items-end justify-between gap-2 pt-2.5">
-          <span className={`text-base font-extrabold ${p.available ? "text-ck-rose" : "text-ck-muted line-through decoration-1"}`}>
+          <span
+            className={`font-extrabold ${p.price == null ? "text-sm" : "text-base"} ${
+              p.available ? "text-ck-rose" : p.price == null ? "text-ck-muted" : "text-ck-muted line-through decoration-1"
+            }`}
+          >
             {formatPrice(p.price)}
           </span>
           {p.available && !compact ? (

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Product, ShopSettings } from "@/lib/types";
 import { categoryLabel, normalize } from "@/lib/format";
+import { compareDefault } from "@/lib/products";
 import { ProductCard } from "./ProductCard";
 import { ProductDetail } from "./ProductDetail";
 import { ShopFooter, TopBar } from "./ContactInfo";
@@ -104,7 +105,10 @@ export function Catalog({ products, settings }: { products: Product[]; settings:
   }, [products]);
 
   const newArrivals = useMemo(
-    () => products.filter((p) => p.isNew).sort((a, b) => Number(b.available) - Number(a.available) || a.sortOrder - b.sortOrder),
+    () =>
+      products
+        .filter((p) => p.isNew)
+        .sort((a, b) => Number(b.available) - Number(a.available) || (b.importedAt ?? "").localeCompare(a.importedAt ?? "") || compareDefault(a, b)),
     [products],
   );
 
@@ -115,22 +119,24 @@ export function Catalog({ products, settings }: { products: Product[]; settings:
       if (view === "wishlist" && !liked.has(p.id)) return false;
       if (filters.artist !== "all" && p.artist !== filters.artist) return false;
       if (filters.category !== "all" && p.category !== filters.category) return false;
-      if (p.price < range.min || p.price > range.max) return false;
+      if (range.id !== "all" && (p.price == null || p.price < range.min || p.price > range.max)) return false;
       if (filters.inStock && !p.available) return false;
       if (filters.newOnly && !p.isNew) return false;
       if (q && !normalize(`${p.artist} ${p.albumName} ${p.version} ${p.id} ${p.category}`).includes(q)) return false;
       return true;
     });
     const byStock = (a: Product, b: Product) => Number(b.available) - Number(a.available);
+    // Sản phẩm chưa có giá luôn xếp sau khi sắp theo giá
+    const priceOf = (p: Product, dir: 1 | -1) => (p.price == null ? Infinity : dir * p.price);
     switch (filters.sort) {
       case "price-asc":
-        return list.sort((a, b) => byStock(a, b) || a.price - b.price);
+        return list.sort((a, b) => byStock(a, b) || priceOf(a, 1) - priceOf(b, 1) || compareDefault(a, b));
       case "price-desc":
-        return list.sort((a, b) => byStock(a, b) || b.price - a.price);
+        return list.sort((a, b) => byStock(a, b) || priceOf(a, -1) - priceOf(b, -1) || compareDefault(a, b));
       case "artist":
-        return list.sort((a, b) => byStock(a, b) || a.artist.localeCompare(b.artist) || a.sortOrder - b.sortOrder);
+        return list.sort((a, b) => byStock(a, b) || a.artist.localeCompare(b.artist) || compareDefault(a, b));
       default:
-        return list.sort((a, b) => byStock(a, b) || a.sortOrder - b.sortOrder);
+        return list.sort(compareDefault);
     }
   }, [products, query, filters, view, liked]);
 

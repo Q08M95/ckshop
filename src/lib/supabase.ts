@@ -1,5 +1,6 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Product, ProductRow, SettingsRow, ShopSettings } from "./types";
+import { DEFAULT_PRIORITY, isNewFrom } from "./products";
 
 export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 export const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
@@ -31,17 +32,28 @@ export function imageUrl(path: string | null | undefined): string | null {
   return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path}`;
 }
 
-export function rowToProduct(r: ProductRow): Product {
+/** Danh sách đường dẫn ảnh của một sản phẩm (ảnh bìa trước) */
+export function rowImagePaths(r: Pick<ProductRow, "image_path" | "image_paths">): string[] {
+  const paths = (r.image_paths ?? []).filter(Boolean);
+  if (paths.length) return paths;
+  return r.image_path ? [r.image_path] : [];
+}
+
+export function rowToProduct(r: ProductRow, now = Date.now()): Product {
+  const images = rowImagePaths(r).map((p) => imageUrl(p)!).filter(Boolean);
   return {
     id: r.id,
     artist: r.artist,
     albumName: r.album_name,
     version: r.version ?? "",
     category: r.category,
-    price: r.price,
+    price: r.price ?? null,
     available: r.available,
-    isNew: r.is_new,
-    image: imageUrl(r.image_path),
+    isNew: isNewFrom(r.imported_at, now),
+    image: images[0] ?? null,
+    images,
+    priority: r.priority ?? DEFAULT_PRIORITY,
+    importedAt: r.imported_at ?? null,
     sortOrder: r.sort_order,
   };
 }

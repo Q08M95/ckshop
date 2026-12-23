@@ -1,7 +1,7 @@
 const vnd = new Intl.NumberFormat("vi-VN");
 
-export function formatPrice(n: number): string {
-  return `${vnd.format(n)}đ`;
+export function formatPrice(n: number | null | undefined): string {
+  return n == null ? "Liên hệ" : `${vnd.format(n)}đ`;
 }
 
 /** Bỏ dấu tiếng Việt + chữ thường, dùng cho tìm kiếm */
@@ -20,6 +20,7 @@ export const CATEGORY_LABEL: Record<string, string> = {
   MERCHANDISE: "Merch",
   LIGHTSTICK: "Lightstick",
   DVD: "DVD",
+  "PACK CARD": "Pack card",
 };
 
 export function categoryLabel(c: string): string {

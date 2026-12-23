@@ -3,7 +3,8 @@
 Next.js 16 + Supabase, chạy trên Vercel tại **https://keropi-ckshop.vercel.app**
 
 - `/` — catalog cho khách: tìm kiếm, lọc theo nghệ sĩ / loại / giá / còn hàng, mục **Hàng mới về**, danh sách yêu thích, nhắn shop qua Messenger.
-- `/admin` — trang quản trị: đăng nhập, thêm / sửa / xoá sản phẩm, upload ảnh, bật tắt còn hàng & hàng mới về, sửa thông tin shop.
+- `/admin` — trang quản trị: xem sản phẩm (chỉ đọc), tồn kho, mô tả, lỗi ảnh; sửa thông tin shop; quản lý tài khoản.
+- **Sản phẩm được nhập trong Google Sheet** (tab "Sản phẩm") và đồng bộ lên web — xem mục *Đồng bộ từ Google Sheet*.
 
 ## Chạy trên máy
 
@@ -30,14 +31,47 @@ Chưa có `.env.local` thì trang catalog tự đọc tạm `data/CKSHOP_product
    ```bash
    npm run seed
    ```
-   > ⚠ Chỉ chạy seed **lần đầu**. Chạy lại sẽ ghi đè giá / tình trạng đã sửa trong trang admin bằng dữ liệu trong file JSON.
+   > ⚠ Chỉ chạy seed **lần đầu**. Sau đó dữ liệu sản phẩm lấy từ Google Sheet.
 
 ## Deploy Vercel
 
 1. Đẩy code lên GitHub.
 2. Vercel → *Add New Project* → chọn repo → đặt tên project (domain hiện tại: `keropi-ckshop.vercel.app`, đổi trong Settings → Domains).
-3. Thêm 3 biến môi trường: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (key bí mật — chỉ server dùng cho tab *Tài khoản*; tuyệt đối không đặt tên bắt đầu bằng `NEXT_PUBLIC_`).
+3. Thêm 4 biến môi trường: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` (key bí mật — chỉ server dùng) và `SYNC_SECRET` (mã đồng bộ Sheet, chuỗi ngẫu nhiên ≥ 16 ký tự). Hai key bí mật tuyệt đối không đặt tên bắt đầu bằng `NEXT_PUBLIC_`.
 4. Deploy. Mỗi lần push lên nhánh `main`, Vercel tự cập nhật.
+
+## Đồng bộ từ Google Sheet
+
+Tab **"Sản phẩm"** là nguồn dữ liệu duy nhất. Script trong Sheet gửi các dòng lên `/api/sync`; server so sánh theo **Mã SP**, chỉ ghi phần thay đổi, tải ảnh mới từ Drive (chuyển sang WebP) và ẩn sản phẩm đã xoá khỏi Sheet (không xoá hẳn).
+
+### Cài đặt (làm 1 lần)
+
+1. Supabase **SQL Editor** → chạy `supabase/fix-03-sync.sql` (project mới thì `schema.sql` đã gồm sẵn).
+2. Tạo mã đồng bộ, ví dụ: `node -e "console.log(require('crypto').randomBytes(24).toString('base64url'))"`
+   → thêm `SYNC_SECRET` vào Vercel (*Settings → Environment Variables*) rồi **Redeploy**; thêm cả vào `.env.local` nếu chạy thử trên máy.
+3. Trong Sheet: **Tiện ích mở rộng → Apps Script** → dán toàn bộ `scripts/apps-script/Code.gs` → Lưu.
+   *Cài đặt dự án* (biểu tượng bánh răng) → **Múi giờ: (GMT+07:00) Bangkok/Hà Nội**.
+4. Tải lại Sheet → menu **CK SHOP → Cài đặt kết nối** → dán `SYNC_SECRET` (lần đầu Google sẽ hỏi cấp quyền).
+5. **CK SHOP → Đồng bộ lên web**. Lần đầu có nhiều ảnh nên có thể cần bấm vài lần (hoặc bật tự động) đến khi cột *Đồng bộ* hết `⏳`.
+6. Tuỳ chọn: **CK SHOP → Bật/Tắt tự động** — chạy mỗi 10 phút, chỉ gửi khi Sheet có thay đổi hoặc còn ảnh chờ.
+7. Tuỳ chọn: dán link Sheet vào admin → *Cài đặt → Google Sheet sản phẩm* để có nút *Mở Sheet*.
+
+### Quy ước các cột
+
+| Cột | Ghi chú |
+|---|---|
+| Mã SP | Bắt buộc, không trùng. Dạng `HỌ-số` (vd `IVE-024`) để gom nhóm |
+| Nhóm, Album | Bắt buộc |
+| Giá | Để trống → web hiện *Liên hệ* |
+| Tồn kho, Mô tả | Chỉ hiện trong admin |
+| Trạng thái | *Còn hàng* / *Tạm hết* / *Ẩn* (ẩn khỏi web) |
+| Ảnh | Link file Drive (nhiều link: mỗi link một dòng — Alt+Enter, hoặc cách nhau dấu phẩy) hoặc link **thư mục** Drive. Ảnh đầu là ảnh bìa, tối đa 10. File/thư mục phải chia sẻ *Bất kỳ ai có đường liên kết* |
+| Ưu tiên | Ghim đầu / Cao / Bình thường / Thấp (trống = Bình thường) |
+| Ngày nhập | Trống → tự điền ngày đồng bộ đầu tiên. Web gắn nhãn *Mới về* 14 ngày kể từ ngày này |
+| Đồng bộ | Script ghi kết quả: `✓ giờ`, `⏳ Đang xử lý ảnh`, hoặc `⚠ lỗi` |
+
+Thứ tự trên web: còn hàng → ưu tiên → ngày nhập mới hơn → thứ tự dòng trong Sheet.
+Nếu một lần đồng bộ sẽ ẩn hơn nửa số sản phẩm đang hiện, server dừng lại và script hỏi xác nhận (chống lỡ tay xoá nhầm).
 
 ## Cấu trúc
 
@@ -45,6 +79,8 @@ Chưa có `.env.local` thì trang catalog tự đọc tạm `data/CKSHOP_product
 src/app/page.tsx              Trang catalog (dữ liệu cache, tự làm mới mỗi phút)
 src/app/admin/page.tsx        Trang quản trị
 src/app/api/revalidate        Admin gọi để làm mới catalog ngay sau khi sửa
+src/app/api/sync              Nhận dữ liệu từ Google Sheet (src/lib/sync.ts)
+scripts/apps-script/Code.gs   Script dán vào Google Sheet
 src/components/Catalog.tsx    Giao diện catalog (desktop + mobile)
 src/components/admin/         Giao diện quản trị
 src/lib/                      Kết nối Supabase, kiểu dữ liệu, định dạng

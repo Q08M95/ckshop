@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { Product, ShopSettings } from "@/lib/types";
 import { categoryLabel, formatPrice } from "@/lib/format";
 import { CheckIcon, CloseIcon, CopyIcon, HeartIcon, MessengerIcon, PhoneIcon } from "./icons";
-import { ProductImage } from "./ProductCard";
+import { Gallery } from "./Gallery";
 import { SocialButtons, telHref } from "./ContactInfo";
 
 type Props = {
@@ -66,16 +66,16 @@ export function ProductDetail({ product: p, liked, settings, onToggleLike, onClo
         </button>
 
         <div className="grid gap-5 p-4 pt-2 sm:grid-cols-2 sm:items-start sm:gap-7 sm:p-7">
-          <div className="relative overflow-hidden rounded-[1.6rem] bg-white p-2 shadow-soft">
-            <ProductImage
-              src={p.image?.replace("sz=w800", "sz=w1200") ?? null}
-              alt={`${p.artist} - ${p.albumName}`}
-              className={`aspect-square w-full rounded-[1.2rem] ${p.available ? "" : "grayscale-[50%]"}`}
-            />
-            {p.isNew && (
-              <span className="absolute left-5 top-5 rounded-full bg-ck-gradient px-3 py-1 text-xs font-bold text-white shadow">Hàng mới về</span>
-            )}
-          </div>
+          <Gallery
+            images={p.images.map((src) => src.replace("sz=w800", "sz=w1200"))}
+            alt={`${p.artist} - ${p.albumName}`}
+            dim={!p.available}
+            badge={
+              p.isNew && (
+                <span className="pointer-events-none absolute left-3 top-3 rounded-full bg-ck-gradient px-3 py-1 text-xs font-bold text-white shadow">Hàng mới về</span>
+              )
+            }
+          />
 
           <div className="flex flex-col pb-2">
             <span className="text-xs font-bold uppercase tracking-widest text-ck-rose">{p.artist}</span>
@@ -98,6 +98,7 @@ export function ProductDetail({ product: p, liked, settings, onToggleLike, onClo
             <div className="mt-5 rounded-2xl bg-white p-4 shadow-soft">
               <span className="text-xs font-medium text-ck-muted">Giá</span>
               <p className="text-3xl font-extrabold text-ck-rose">{formatPrice(p.price)}</p>
+              {p.price == null && <p className="mt-0.5 text-xs text-ck-muted">Nhắn shop để được báo giá</p>}
               <p className="mt-1 text-xs text-ck-muted">Mã sản phẩm: {p.id}</p>
             </div>
 
