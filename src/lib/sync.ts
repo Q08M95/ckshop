@@ -102,6 +102,7 @@ export async function applyRows(svc: SupabaseClient, input: SheetRow[], opts: { 
   const dates: Record<string, string> = {};
   const present = new Set<string>();
   const upserts: Partial<DbRow>[] = [];
+  const retryImages: string[] = [];
   let added = 0, updated = 0, unchanged = 0, restored = 0;
 
   input.forEach((raw, index) => {
@@ -167,6 +168,8 @@ export async function applyRows(svc: SupabaseClient, input: SheetRow[], opts: { 
       return;
     }
     if (old.hidden && !next.hidden) restored++;
+    // Ảnh lỗi lần trước → thử tải lại ở mỗi lần đồng bộ (có thể đã sửa quyền chia sẻ trên Drive)
+    if (old.image_error && images.length) retryImages.push(id);
     const changed = (Object.keys(next) as (keyof DbRow)[]).some((k) =>
       Array.isArray(next[k]) ? !sameList(next[k] as string[], old[k] as string[]) : next[k] !== old[k],
     );
@@ -192,6 +195,10 @@ export async function applyRows(svc: SupabaseClient, input: SheetRow[], opts: { 
     const { error } = await svc.from("products").upsert(chunk, { onConflict: "id" });
     if (error) throw error;
   }
+  for (let i = 0; i < retryImages.length; i += 200) {
+    const { error } = await svc.from("products").update({ image_synced: null }).in("id", retryImages.slice(i, i + 200));
+    if (error) throw error;
+  }
   for (let i = 0; i < toHide.length; i += 200) {
     const { error } = await svc.from("products").update({ hidden: true }).in("id", toHide.slice(i, i + 200));
     if (error) throw error;
@@ -209,7 +216,7 @@ async function downloadDrive(driveId: string): Promise<Buffer> {
     const res = await fetch(`https://drive.google.com/thumbnail?id=${driveId}&sz=w1200`, { redirect: "follow" });
     const type = res.headers.get("content-type") ?? "";
     if (res.ok && type.startsWith("image/")) return Buffer.from(await res.arrayBuffer());
-    last = `${res.status} ${type.split(";")[0]}`;
+    last = `Drive trả về ${res.status} ${type.split(";")[0]}`;
     await new Promise((r) => setTimeout(r, 800));
   }
   throw new Error(last);
@@ -224,6 +231,7 @@ async function processProductImages(svc: SupabaseClient, r: DbRow): Promise<stri
   const paths: string[] = [];
   const done: string[] = [];
   const failed: string[] = [];
+  let reason = "";
   for (const src of sources) {
     const reuse = known.get(src);
     if (reuse) {
@@ -245,13 +253,14 @@ async function processProductImages(svc: SupabaseClient, r: DbRow): Promise<stri
       if (error) throw error;
       paths.push(path);
       done.push(src);
-    } catch {
+    } catch (e) {
       failed.push(src);
+      reason ||= e instanceof Error ? e.message : String(e);
     }
   }
 
   const imageError = failed.length
-    ? `${failed.length} ảnh không tải được từ Drive (kiểm tra link và quyền "Bất kỳ ai có đường liên kết")`
+    ? `${failed.length} ảnh không tải được từ Drive (${reason.slice(0, 80)}) — kiểm tra link và quyền "Bất kỳ ai có đường liên kết"`
     : null;
   const { error } = await svc
     .from("products")
