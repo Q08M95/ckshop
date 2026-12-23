@@ -42,7 +42,7 @@ Chưa có `.env.local` thì trang catalog tự đọc tạm `data/CKSHOP_product
 
 ## Đồng bộ từ Google Sheet
 
-Tab **"Sản phẩm"** là nguồn dữ liệu duy nhất. Script trong Sheet gửi các dòng lên `/api/sync`; server so sánh theo **Mã SP**, chỉ ghi phần thay đổi, tải ảnh mới từ Drive (chuyển sang WebP) và ẩn sản phẩm đã xoá khỏi Sheet (không xoá hẳn).
+Tab **"Sản phẩm"** là nguồn dữ liệu duy nhất. Script trong Sheet gửi các dòng lên `/api/sync`; server so sánh theo **Mã SP**, chỉ ghi phần thay đổi, tải ảnh mới từ Drive (chuyển sang WebP). **Xoá dòng trong Sheet = xoá hẳn sản phẩm trên web (cả ảnh)**; muốn tạm ẩn thì chọn Trạng thái *Ẩn*.
 
 ### Cài đặt (làm 1 lần)
 
@@ -64,14 +64,14 @@ Tab **"Sản phẩm"** là nguồn dữ liệu duy nhất. Script trong Sheet g�
 | Nhóm, Album | Bắt buộc |
 | Giá | Để trống → web hiện *Liên hệ* |
 | Tồn kho, Mô tả | Chỉ hiện trong admin |
-| Trạng thái | *Còn hàng* / *Tạm hết* / *Ẩn* (ẩn khỏi web) |
+| Trạng thái | *Còn hàng* / *Tạm hết* / *Ẩn* (ẩn khỏi web, vẫn giữ dữ liệu) |
 | Ảnh | Link file Drive (nhiều link: mỗi link một dòng — Alt+Enter, hoặc cách nhau dấu phẩy) hoặc link **thư mục** Drive. Ảnh đầu là ảnh bìa, tối đa 10. File/thư mục phải chia sẻ *Bất kỳ ai có đường liên kết* |
 | Ưu tiên | Ghim đầu / Cao / Bình thường / Thấp (trống = Bình thường) |
 | Ngày nhập | Trống → tự điền ngày đồng bộ đầu tiên. Web gắn nhãn *Mới về* 14 ngày kể từ ngày này |
 | Đồng bộ | Script ghi kết quả: `✓ giờ`, `⏳ Đang xử lý ảnh`, hoặc `⚠ lỗi` |
 
 Thứ tự trên web: còn hàng → ưu tiên → ngày nhập mới hơn → thứ tự dòng trong Sheet.
-Nếu một lần đồng bộ sẽ ẩn hơn nửa số sản phẩm đang hiện, server dừng lại và script hỏi xác nhận (chống lỡ tay xoá nhầm).
+Nếu một lần đồng bộ sẽ xoá từ 20 sản phẩm trở lên, server dừng lại: bấm tay thì script hỏi xác nhận; chạy tự động thì tiêu đề cột *Đồng bộ* chuyển đỏ kèm ghi chú (chống lỡ tay xoá nhầm).
 
 ## Cấu trúc
 

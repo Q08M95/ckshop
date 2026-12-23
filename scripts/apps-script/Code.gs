@@ -88,15 +88,15 @@ function syncNow() {
     if (!r) { SpreadsheetApp.getUi().alert('Một lần đồng bộ khác đang chạy, thử lại sau ít phút.'); return; }
     var lines = [
       'Thêm mới: ' + r.added + '   Cập nhật: ' + r.updated + '   Không đổi: ' + r.unchanged,
-      'Ẩn khỏi web: ' + r.hidden + '   Hiện lại: ' + r.restored,
+      'Đã xoá (không còn trong Sheet): ' + r.deleted + '   Hiện lại: ' + r.restored,
       'Ảnh đã xử lý: ' + r.imagesDone + (r.pending.length ? '   Còn chờ: ' + r.pending.length + ' sản phẩm (sẽ làm tiếp ở lần sau)' : ''),
     ];
     if (r.errorCount) lines.push('', '⚠ ' + r.errorCount + ' dòng có lỗi — xem cột "' + COL.sync + '".');
     SpreadsheetApp.getUi().alert('Đồng bộ xong', lines.join('\n'), SpreadsheetApp.getUi().ButtonSet.OK);
   } catch (e) {
-    if (e.massHide) {
+    if (e.massDelete) {
       var ui = SpreadsheetApp.getUi();
-      var ans = ui.alert('Cảnh báo', e.message + '\n\nVẫn tiếp tục ẩn các sản phẩm này?', ui.ButtonSet.YES_NO);
+      var ans = ui.alert('Cảnh báo xoá hàng loạt', e.message + '\n\nChắc chắn XOÁ HẲN các sản phẩm này khỏi web (cả ảnh)?', ui.ButtonSet.YES_NO);
       if (ans === ui.Button.YES) { runSync(false, true); ss.toast('Đã đồng bộ.', 'CK SHOP'); }
       return;
     }
@@ -110,10 +110,24 @@ function autoSync() {
     runSync(true);
   } catch (e) {
     console.error(e);
+    setAlert(getSheet(), 'Đồng bộ tự động bị dừng: ' + (e.message || e) +
+      (e.massDelete ? '\n\nNếu đúng là muốn xoá, bấm "CK SHOP → Đồng bộ lên web" rồi xác nhận.' : ''));
   }
 }
 
-function runSync(onlyIfChanged, allowMassHide) {
+/** Tô đỏ + ghi chú ở tiêu đề cột "Đồng bộ" khi đồng bộ tự động lỗi (không có ai thấy hộp thoại) */
+function setAlert(sheet, message) {
+  var cell = sheet.getRange(1, headerMap(sheet).sync + 1);
+  if (message) {
+    cell.setNote(Utilities.formatDate(new Date(), SpreadsheetApp.getActive().getSpreadsheetTimeZone(), 'dd/MM HH:mm') + ' — ' + message)
+      .setBackground('#D93025');
+  } else if (cell.getNote()) {
+    cell.setNote('').setBackground(null);
+    sheet.getRange(1, 1).copyTo(cell, SpreadsheetApp.CopyPasteType.PASTE_FORMAT, false);
+  }
+}
+
+function runSync(onlyIfChanged, allowMassDelete) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(5000)) return null;
   try {
@@ -132,7 +146,7 @@ function runSync(onlyIfChanged, allowMassHide) {
       res = post({ imagesOnly: true });
       first = null;
     } else {
-      res = post({ rows: payload, allowMassHide: !!allowMassHide });
+      res = post({ rows: payload, allowMassDelete: !!allowMassDelete });
       first = res;
       props.setProperty('LAST_HASH', hash);
       props.setProperty('LAST_ISSUES', JSON.stringify({ issues: res.issues, rowIssues: res.rowIssues }));
@@ -148,6 +162,7 @@ function runSync(onlyIfChanged, allowMassHide) {
     props.setProperty('PENDING', res.pending.length ? '1' : '0');
 
     var saved = JSON.parse(props.getProperty('LAST_ISSUES') || '{}');
+    setAlert(sheet, null);
     var errorCount = writeBack(sheet, data, first ? first.dates : {}, saved.issues || {},
       saved.rowIssues || {}, res.imageIssues || {}, res.pending);
 
@@ -158,7 +173,7 @@ function runSync(onlyIfChanged, allowMassHide) {
 
     return {
       added: first ? first.added : 0, updated: first ? first.updated : 0,
-      unchanged: first ? first.unchanged : 0, hidden: first ? first.hidden : 0,
+      unchanged: first ? first.unchanged : 0, deleted: first ? first.deleted : 0,
       restored: first ? first.restored : 0, imagesDone: imagesDone,
       pending: res.pending, errorCount: errorCount
     };
@@ -183,7 +198,7 @@ function post(body) {
   try { json = JSON.parse(resp.getContentText()); } catch (e) { json = null; }
   if (code === 200 && json && json.ok) return json;
   var err = new Error((json && json.error) || ('Máy chủ trả về mã ' + code));
-  if (code === 409) err.massHide = true;
+  if (code === 409) err.massDelete = true;
   throw err;
 }
 

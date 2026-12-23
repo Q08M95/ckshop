@@ -26,7 +26,9 @@ export type SyncResult = {
   added: number;
   updated: number;
   unchanged: number;
-  hidden: number;
+  /** Sản phẩm đã xoá vì không còn trong Sheet */
+  deleted: number;
+  /** Đổi từ Ẩn sang hiện */
   restored: number;
   /** Ngày nhập server tự điền, để script ghi ngược vào Sheet */
   dates: Record<string, string>;
@@ -41,6 +43,8 @@ export type SyncResult = {
 };
 
 const MAX_IMAGES = 10;
+/** Xoá từ ngần này sản phẩm trong một lần thì phải xác nhận */
+const MASS_DELETE = 20;
 const STATUSES = ["Còn hàng", "Tạm hết", "Ẩn"];
 const ID_RE = /^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$/;
 const DRIVE_ID_RE = /^[A-Za-z0-9_-]{10,}$/;
@@ -94,7 +98,7 @@ async function fetchAll(svc: SupabaseClient): Promise<DbRow[]> {
 // ---------------------------------------------------------------------------
 // Bước 1: ghi dữ liệu sản phẩm
 // ---------------------------------------------------------------------------
-export async function applyRows(svc: SupabaseClient, input: SheetRow[], opts: { allowMassHide?: boolean } = {}) {
+export async function applyRows(svc: SupabaseClient, input: SheetRow[], opts: { allowMassDelete?: boolean } = {}) {
   const today = todayVN();
   const existing = new Map((await fetchAll(svc)).map((r) => [r.id, r]));
   const issues: Record<string, string> = {};
@@ -179,13 +183,12 @@ export async function applyRows(svc: SupabaseClient, input: SheetRow[], opts: { 
     } else unchanged++;
   });
 
-  // Sản phẩm không còn trong Sheet → ẩn (không xoá)
-  const toHide = [...existing.values()].filter((r) => !r.hidden && !present.has(r.id)).map((r) => r.id);
-  const visible = [...existing.values()].filter((r) => !r.hidden).length;
-  if (!opts.allowMassHide && visible >= 20 && toHide.length > visible / 2) {
+  // Sản phẩm không còn trong Sheet → xoá hẳn (cả ảnh). Muốn tạm ẩn thì chọn Trạng thái "Ẩn".
+  const toDelete = [...existing.values()].filter((r) => !present.has(r.id));
+  if (!opts.allowMassDelete && toDelete.length >= MASS_DELETE) {
     throw new SyncError(
       409,
-      `Sheet thiếu ${toHide.length}/${visible} sản phẩm đang hiện trên web. Đồng bộ đã dừng để tránh ẩn nhầm hàng loạt. Kiểm tra lại tab "Sản phẩm".`,
+      `Lần đồng bộ này sẽ XOÁ ${toDelete.length} sản phẩm khỏi web (${toDelete.slice(0, 5).map((r) => r.id).join(", ")}${toDelete.length > 5 ? "…" : ""}). Đồng bộ đã dừng để tránh xoá nhầm hàng loạt. Kiểm tra lại tab "Sản phẩm".`,
     );
   }
 
@@ -199,12 +202,18 @@ export async function applyRows(svc: SupabaseClient, input: SheetRow[], opts: { 
     const { error } = await svc.from("products").update({ image_synced: null }).in("id", retryImages.slice(i, i + 200));
     if (error) throw error;
   }
-  for (let i = 0; i < toHide.length; i += 200) {
-    const { error } = await svc.from("products").update({ hidden: true }).in("id", toHide.slice(i, i + 200));
+  const deleteIds = toDelete.map((r) => r.id);
+  for (let i = 0; i < deleteIds.length; i += 200) {
+    const { error } = await svc.from("products").delete().in("id", deleteIds.slice(i, i + 200));
     if (error) throw error;
   }
+  const files = toDelete.flatMap((r) => [...(r.image_paths ?? []), r.image_path ?? ""]).filter((p) => p && !/^https?:/.test(p));
+  const uniqueFiles = [...new Set(files)];
+  for (let i = 0; i < uniqueFiles.length; i += 500) {
+    await svc.storage.from(BUCKET).remove(uniqueFiles.slice(i, i + 500)); // ảnh sót lại không ảnh hưởng web
+  }
 
-  return { added, updated, unchanged, hidden: toHide.length, restored, dates, issues, rowIssues, present };
+  return { added, updated, unchanged, deleted: deleteIds.length, restored, dates, issues, rowIssues, present };
 }
 
 // ---------------------------------------------------------------------------

@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   if (!svc) return NextResponse.json({ ok: false, error: "Server chưa có SUPABASE_SERVICE_ROLE_KEY." }, { status: 500 });
 
   const started = Date.now();
-  let body: { rows?: SheetRow[]; imagesOnly?: boolean; allowMassHide?: boolean };
+  let body: { rows?: SheetRow[]; imagesOnly?: boolean; allowMassDelete?: boolean };
   try {
     body = await req.json();
   } catch {
@@ -36,7 +36,7 @@ export async function POST(req: Request) {
 
   try {
     const result: SyncResult = {
-      ok: true, added: 0, updated: 0, unchanged: 0, hidden: 0, restored: 0,
+      ok: true, added: 0, updated: 0, unchanged: 0, deleted: 0, restored: 0,
       dates: {}, issues: {}, imageIssues: {}, rowIssues: {}, imagesDone: 0, pending: [],
     };
     let present: Set<string> | null = null;
@@ -48,11 +48,11 @@ export async function POST(req: Request) {
       if (body.rows.length > 5000) {
         return NextResponse.json({ ok: false, error: "Quá nhiều dòng (tối đa 5000)." }, { status: 400 });
       }
-      const applied = await applyRows(svc, body.rows, { allowMassHide: body.allowMassHide === true });
+      const applied = await applyRows(svc, body.rows, { allowMassDelete: body.allowMassDelete === true });
       present = applied.present;
       Object.assign(result, {
         added: applied.added, updated: applied.updated, unchanged: applied.unchanged,
-        hidden: applied.hidden, restored: applied.restored,
+        deleted: applied.deleted, restored: applied.restored,
         dates: applied.dates, rowIssues: applied.rowIssues,
       });
       result.issues = applied.issues;
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
     const ids = present ?? new Set(images.all.filter((r) => !r.hidden).map((r) => r.id));
     result.imageIssues = await imageIssues(svc, ids);
 
-    if (result.added || result.updated || result.hidden || result.restored || result.imagesDone) {
+    if (result.added || result.updated || result.deleted || result.restored || result.imagesDone) {
       revalidateTag(CATALOG_TAG, { expire: 0 });
       revalidatePath("/");
     }
